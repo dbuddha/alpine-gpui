@@ -4676,10 +4676,11 @@ impl EditorApp {
 
     fn handle_close_request(&mut self) -> EditorTransition {
         self.field_pointer_owner = None;
+        self.pending_chord = None;
         let blocker = if self.workspace_edits.is_publication_pending() {
             Some((
                 self.tabs.active_index(),
-                Arc::from("Wait for the pending workspace edit before closing."),
+                Arc::from("Quit again may discard changes. Wait for the workspace edit to finish."),
             ))
         } else {
             self.close_blocking_document()
@@ -4688,7 +4689,10 @@ impl EditorApp {
             // A second Cmd-Q or Force Quit discards. The first attempt already
             // showed why close was refused; pinning the process after that is
             // how Force Quit of a responding app became a no-op.
-            if self.close_attempts >= 1 {
+            if self.close_attempts >= 1
+                && index == self.tabs.active_index()
+                && matches!(&self.local_status, Some(LocalStatus::CloseBlocked(previous)) if previous == &message)
+            {
                 self.close_attempts = 0;
                 if let Some(capture) = self.dogfood_capture.as_ref() {
                     capture.capture(self);
@@ -4732,7 +4736,7 @@ impl EditorApp {
                     return Some((
                         index,
                         Arc::from(format!(
-                            "Recovered changes in {label} conflict with disk; copy them to safety before closing."
+                            "Quit again discards changes. Recovered changes in {label} conflict with disk; copy them to safety."
                         )),
                     ));
                 }
@@ -4744,9 +4748,9 @@ impl EditorApp {
                     .label(index)
                     .unwrap_or_else(|| Arc::from("this document"));
                 let message = if document.is_unavailable() || (index == active && self.last_file_error.is_some()) {
-                    format!("Use File > Save As to keep changes in {label}. Close again to quit without saving any files.")
+                    format!("Quit again discards changes. Use File > Save As to keep changes in {label}.")
                 } else {
-                    format!("Save {label} with Command-S or File > Save As. Close again to quit without saving any files.")
+                    format!("Quit again discards changes. Save {label} with Command-S or File > Save As.")
                 };
                 Some((index, Arc::from(message)))
             })

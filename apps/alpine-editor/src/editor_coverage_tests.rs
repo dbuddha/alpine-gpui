@@ -2178,7 +2178,7 @@ fn close_blockers_preserve_file_error_recovery_and_activation_identity()
     assert_eq!(
         recovered.local_status.as_ref().map(LocalStatus::message),
         Some(
-            "Recovered changes in recovered.rs conflict with disk; copy them to safety before closing."
+            "Quit again discards changes. Recovered changes in recovered.rs conflict with disk; copy them to safety."
         )
     );
     let forced = recovered.handle_close_request();
@@ -2277,7 +2277,7 @@ fn first_quit_preserves_dirty_bytes_when_save_and_journal_both_fail()
     assert!(matches!(
         app.local_status,
         Some(LocalStatus::CloseBlocked(ref message))
-            if message.contains("Save As") && message.contains("quit without saving")
+            if message.contains("Save As") && message.contains("Quit again discards")
     ));
     assert_eq!(app.buffer().snapshot().text(), "local edits");
     let saved_copy = root.path().join("saved-copy.rs");
@@ -2303,6 +2303,64 @@ fn second_quit_discards_a_dirty_persistable_file() -> Result<(), Box<dyn std::er
     ));
     let second = app.handle_close_request();
     assert!(!second.cancel_close);
+    Ok(())
+}
+
+#[test]
+fn quit_warning_leads_with_discard_consequence() -> Result<(), Box<dyn std::error::Error>> {
+    let file = TestFile::new("hello")?;
+    let mut app = EditorApp::open_file(TestTextSystem, file.path())?;
+    assert!(
+        app.handle_event(&ime(ImeEvent::Committed("x".into())))
+            .document_changed
+    );
+    assert!(app.handle_close_request().cancel_close);
+    assert!(
+        matches!(&app.local_status, Some(LocalStatus::CloseBlocked(message)) if message.starts_with("Quit again discards"))
+    );
+    Ok(())
+}
+
+#[test]
+fn quit_warning_clears_pending_chord() -> Result<(), Box<dyn std::error::Error>> {
+    let file = TestFile::new("hello")?;
+    let mut app = EditorApp::open_file(TestTextSystem, file.path())?;
+    assert!(
+        app.handle_event(&ime(ImeEvent::Committed("x".into())))
+            .document_changed
+    );
+    app.handle_key(
+        crate::settings::KEY_K,
+        Modifiers::from_bits(Modifiers::COMMAND),
+    );
+    assert!(app.pending_chord.is_some());
+    assert!(app.handle_close_request().cancel_close);
+    assert!(
+        app.pending_chord.is_none(),
+        "chord status hides the close warning"
+    );
+    assert!(matches!(
+        app.local_status,
+        Some(LocalStatus::CloseBlocked(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn quit_requires_fresh_warning_when_close_status_is_replaced()
+-> Result<(), Box<dyn std::error::Error>> {
+    let file = TestFile::new("hello")?;
+    let mut app = EditorApp::open_file(TestTextSystem, file.path())?;
+    assert!(
+        app.handle_event(&ime(ImeEvent::Committed("x".into())))
+            .document_changed
+    );
+    assert!(app.handle_close_request().cancel_close);
+    app.set_local_status(LocalStatus::CloseBlocked(Arc::from(
+        "Wait for the pending workspace edit before closing.",
+    )));
+    assert!(app.handle_close_request().cancel_close);
+    assert!(!app.handle_close_request().cancel_close);
     Ok(())
 }
 
@@ -3290,9 +3348,7 @@ fn explicit_file_launch_composes_dirty_recovery_without_replacing_local_text()
     assert!(app.document.is_dirty());
     assert_eq!(
         app.local_status.as_ref().map(LocalStatus::message),
-        Some(
-            "Save recovered.rs with Command-S or File > Save As. Close again to quit without saving any files."
-        )
+        Some("Quit again discards changes. Save recovered.rs with Command-S or File > Save As.")
     );
     drop(app);
 
@@ -4540,9 +4596,7 @@ fn bounded_tabs_preserve_dirty_documents_and_refuse_dirty_close()
     assert_eq!(app.buffer().snapshot().text(), dirty_alpha);
     assert_eq!(
         app.local_status.as_ref().map(LocalStatus::message),
-        Some(
-            "Save alpha.rs with Command-S or File > Save As. Close again to quit without saving any files."
-        )
+        Some("Quit again discards changes. Save alpha.rs with Command-S or File > Save As.")
     );
 
     assert_eq!(app.open_workspace_entry(alpha)?, EventEffect::default());
