@@ -18,7 +18,7 @@ Main at inspection: 2a9daca. #682 merged; main CI and the release build passed. 
 ## Active work
 
 - #666 at a41972d has green CI. On December 8, the clean-head positive, stale and wrong controls all produced their expected outcomes. Retained output: `/private/tmp/alpine-666-controls-a41972d-run4`. The run is diagnostic only; physical and typing qualification remain false, and the Metal timestamp hold is unchanged.
-- #671 at d7913ca has green CI. The editor suite passed with 736 tests and three existing ignores; workspace clippy, formatting, policy and dependency checks passed locally. Installed input behavior and matched physical idle/scroll evidence remain open.
+- The #671 code-bearing head d7913ca passed hosted CI and local editor tests (736 passed, three existing ignores); workspace clippy, formatting, policy and dependency checks also passed locally. A notes-only update follows that code head. Installed input behavior and matched physical idle/scroll evidence remain open.
 - #672 at 7a44b93 has green CI. The installed unsaved-overlay journey and equivalent workspace/server load evidence remain open.
 - #674 at 23643cd has green CI. The Finder/Open With and cold Dock journey remains open; Launch Services attempts returned `kLSNoExecutableErr`.
 - Drafts #680 at 531f8a3 and #681 at 1878e6e have green CI. Final-head native quit journeys stopped before their assertions with `Metal device unavailable at Device stage`; keep both drafts until the current-head journeys pass.
