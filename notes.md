@@ -13,15 +13,14 @@ owner_checkpoint: pending, five normal working days after stability checks
 Goal: Deepak's daily-driver editor on a reusable, performance-first Alpine
 GPUI. Follow project.md for the accepted scope and stage order.
 
-Main at inspection: e482b9f. #679 merged the skill, research and project instructions. M1 remains a limited baseline.
+Main at inspection: 2a9dacac. #682 merged; merged-main CI and the release build passed. M1 remains a limited baseline.
 The delivery automation is paused. Screen sessions require approval.
 
 ## Active work
 
-- #678 is draft. The positive control passed on 3392090. The stale fixture failed
-  during launch before capture, and the wrong control did not run. Review the
-  bounded pre-pin settling check before a new approved clean run.
-- The main editor suite passed 707 tests with three ignored. The November 8 audit also passed eight focused tests for atomic save, recovery, quit, session restoration and navigation. A disposable regression on 3312df1 confirmed that first Quit is allowed after document save and recovery journaling both fail. The edited buffer and external disk bytes were checked before Quit.
+- Stage 1 scratch fix builds on the #680 file-backed guard at ecf1e21. Clean installed controls with disposable data showed healthy recovery surviving first Quit and restart, but a broken journal lost the untitled edits. Both failing-before regressions reproduced the unsafe first close.
+- The scratch fix checks that this profile’s writer acknowledged the current generation and that the document revisions and restore structure still match. External replacement of the journal is outside that check. Fresh review and installed healthy and degraded journeys are pending.
+- #680 final head 531f8a3 includes #682. Local tests and quality/native CI passed; Metal CI was still running at inspection. The dev-Mac native accessibility journey stopped before its quit assertion with `Metal device unavailable at Device stage`.
 - Maintain app-builder and the [case studies](<case studies/README.md>) alongside the six-stage delivery contract.
 - The November 3 installed build at 3312df1 passed disposable edit/save/reopen. A post-quit UI query reopened the normal profile with conflicting recovered edits. Check exit by process identity after Quit and leave recovered work to its owner.
 - #676 main CI passed (41663939024); clean bf1b394 was tested. Approved
@@ -49,8 +48,7 @@ The delivery automation is paused. Screen sessions require approval.
 - #675 improves missing-presentation diagnostics only. Its merged-main live
   check still failed qualification: three submissions, zero qualified
   presentations. It did not repair the platform measurement limitation.
-- #666 remains held on physical evidence. Repeated zero timestamps do not
-  justify another blind renderer change or a passing result.
+- #666 at 20bb4a9 has green CI, visible bounded frame recovery and 12 valid matched idle pairs. Scroll qualification is held. Window-filtered capture found an extra 66 by 20 point window. A separate display crop contained a non-opaque sample. No qualified scroll rows exist.
 - #671 at b0f5805 includes reviewed find/IME/sidebar caret-reveal fixes and
   passing CI. Physical idle/scroll qualification remains incomplete; a
   system alert blocked the first run, and the retry stopped for goal review.
@@ -69,9 +67,8 @@ The delivery automation is paused. Screen sessions require approval.
 
 ## Next steps and decisions
 
-1. After fresh review, run the final clean positive, stale and wrong controls
-   in an approved screen session. Retain all three outcomes.
-2. Fix the reproduced first-quit failure and verify the edited buffer, external disk contents and deliberate discard path.
+1. Review the scratch fix and verify first Quit, Save As, second Quit and recovery after restart on a clean installed build.
+2. #680's final-head deterministic checks and CI passed. Its final native quit journey remains held because the Metal device was unavailable before interaction; verify that journey in a working approved session before merge.
 3. Qualify the physical method, then run affected PR gates and review each final head.
 4. Complete stability scenarios and give Deepak a build/test guide for five
    normal working days. Record acceptance explicitly.
