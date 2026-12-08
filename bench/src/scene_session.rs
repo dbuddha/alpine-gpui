@@ -1130,7 +1130,7 @@ fn recovery_record<'a>(native: &'a str, action: &Issued) -> Result<&'a str> {
         || *submits != "1"
         || *presents != "1"
         || *eligible != "true"
-        || !matches!(*outcome, "Failed" | "Presented")
+        || *outcome != "Presented"
         || *retained != "0"
         || *armed != "false"
     {
@@ -1781,14 +1781,10 @@ if [ -f "$base/listed" ]; then /bin/cat "$base/after"; else : > "$base/listed"; 
             tick: 33,
             witness: None,
         };
-        let good = "scene-recovery\talpine-pending-silence/v1\t11\t22\t33\t35\t2\t2\t37\t1\t12\t1\t1\ttrue\tFailed\t0\tfalse\t100";
+        let good = "scene-recovery\talpine-pending-silence/v1\t11\t22\t33\t35\t2\t2\t37\t1\t12\t1\t1\ttrue\tPresented\t0\tfalse\t100";
         assert_eq!(recovery_record(good, &issued)?, good);
-        recovery_record(
-            &good
-                .replace("Failed", "Presented")
-                .replace("\t37\t1\t", "\t35\t3\t"),
-            &issued,
-        )?;
+        assert!(recovery_record(&good.replace("Presented", "Failed"), &issued).is_err());
+        recovery_record(&good.replace("\t37\t1\t", "\t35\t3\t"), &issued)?;
         for (i, bad) in [
             (1, "other"),
             (2, "10"),
