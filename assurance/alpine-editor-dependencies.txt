@@ -38,7 +38,7 @@ ropey v1.6.1
 same-file v1.0.6
 serde v1.0.229
 serde_core v1.0.229
-serde_json v1.0.151
+serde_json v1.0.157
 shlex v2.0.1
 smallvec v1.15.2
 str_indices v0.4.4
