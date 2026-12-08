@@ -16,7 +16,7 @@ alpine-text = { path = "../../crates/alpine-text", version = "=0.0.0" }
 alpine-text-layout = { path = "../../crates/alpine-text-layout", version = "=0.0.0" }
 ignore = { version = "=0.4.33", default-features = false }
 serde = { version = "=1.0.229", default-features = false }
-serde_json = { version = "=1.0.151", default-features = false, features = ["raw_value", "std"] }
+serde_json = { version = "=1.0.157", default-features = false, features = ["raw_value", "std"] }
 
 [target.'cfg(windows)'.dependencies]
 same-file = "=1.0.6"

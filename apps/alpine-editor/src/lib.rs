@@ -4693,10 +4693,11 @@ impl EditorApp {
 
     fn handle_close_request(&mut self) -> EditorTransition {
         self.field_pointer_owner = None;
+        self.pending_chord = None;
         let blocker = if self.workspace_edits.is_publication_pending() {
             Some((
                 self.tabs.active_index(),
-                Arc::from("Wait for the pending workspace edit before closing."),
+                Arc::from("Quit again may discard changes. Wait for the workspace edit to finish."),
             ))
         } else {
             self.close_blocking_document()
@@ -4778,7 +4779,7 @@ impl EditorApp {
                     return Some((
                         index,
                         Arc::from(format!(
-                            "Recovered changes in {label} conflict with disk; copy them to safety before closing."
+                            "Quit again discards changes. Recovered changes in {label} conflict with disk; copy them to safety."
                         )),
                     ));
                 }
@@ -4795,11 +4796,11 @@ impl EditorApp {
                     .label(index)
                     .unwrap_or_else(|| Arc::from("this document"));
                 let message = if scratch {
-                    format!("Recovery is unconfirmed for {label}. Use File > Save As to keep changes. Close again to quit without saving any files.")
+                    format!("Quit again discards changes. Recovery is unconfirmed for {label}. Use File > Save As to keep changes. Close again to quit without saving any files.")
                 } else if save_as {
-                    format!("Use File > Save As to keep changes in {label}. Close again to quit without saving any files.")
+                    format!("Quit again discards changes. Use File > Save As to keep changes in {label}. Close again to quit without saving any files.")
                 } else {
-                    format!("Save {label} with Command-S or File > Save As. Close again to quit without saving any files.")
+                    format!("Quit again discards changes. Save {label} with Command-S or File > Save As.")
                 };
                 Some((index, Arc::from(message)))
             })
